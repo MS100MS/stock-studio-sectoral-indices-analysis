@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sectoral Indices Dashboard | January 2026 Outlook</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --dark-bg: #121212;
+            --dark-card: #1e1e1e;
+            --dark-text: #f0f0f0;
+            --dark-heading-gradient: linear-gradient(90deg, #FFD166, #ffffff);
+            --dark-accent: #FFD166;
+            
+            --light-bg: #f8f9fa;
+            --light-card: #ffffff;
+            --light-text: #2d3748;
+            --light-heading: #2f855a;
+            --light-numbers: #2c5282;
+            --light-accent: #38a169;
+            
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+            transition: var(--transition);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        body.light-mode {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        /* Header - Compact */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 209, 102, 0.3);
+        }
+        
+        .light-mode .header {
+            border-bottom-color: rgba(56, 161, 105, 0.3);
+        }
+        
+        .title-section h1 {
+            background: var(--dark-heading-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2.2rem;
+            margin-bottom: 3px;
+        }
+        
+        .light-mode .title-section h1 {
+            color: var(--light-heading);
+            background: none;
+        }
+        
+        .title-section p {
+            opacity: 0.8;
+            font-size: 1rem;
+        }
+        
+        /* Toggle - Compact */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+        
+        .light-mode .theme-toggle {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+        }
+        
+        .toggle-icon {
+            font-size: 1.3rem;
+        }
+        
+        .toggle-text {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        /* Dashboard Grid - Dense */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        
+        /* Compact Cards */
+        .card {
+            background-color: var(--dark-card);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            height: fit-content;
+        }
+        
+        .light-mode .card {
+            background-color: var(--light-card);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* Card Header - Compact */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .light-mode .card-header {
+            border-bottom-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .dark-mode .card-title {
+            background: var(--dark-heading-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .light-mode .card-title {
+            color: var(--light-heading);
+        }
+        
+        .card-icon {
+            font-size: 1.5rem;
+            opacity: 0.8;
+        }
+        
+        /* Performance Numbers */
+        .performance-number {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 3px;
+            line-height: 1;
+        }
+        
+        .dark-mode .performance-number {
+            color: var(--dark-accent);
+        }
+        
+        .light-mode .performance-number {
+            color: var(--light-numbers);
+        }
+        
+        .performance-text {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+        
+        /* Rank Badges - Compact */
+        .rank-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .rank-1 {
+            background-color: rgba(255, 209, 102, 0.2);
+            color: #FFD166;
+        }
+        
+        .light-mode .rank-1 {
+            background-color: rgba(56, 161, 105, 0.15);
+            color: var(--light-heading);
+        }
+        
+        .rank-2 {
+            background-color: rgba(106, 90, 205, 0.2);
+            color: #6a5acd;
+        }
+        
+        .rank-3 {
+            background-color: rgba(65, 105, 225, 0.2);
+            color: #4169e1;
+        }
+        
+        .warning-badge {
+            background-color: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+        
+        /* Compact Tables */
+        .sector-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+        
+        .sector-table th {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .light-mode .sector-table th {
+            border-bottom-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        .sector-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .light-mode .sector-table td {
+            border-bottom-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .sector-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .light-mode .sector-table tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        .positive-change {
+            color: #4ade80;
+            font-weight: 600;
+        }
+        
+        .negative-change {
+            color: #f87171;
+            font-weight: 600;
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            height: 260px;
+            margin-top: 15px;
+            position: relative;
+        }
+        
+        /* Commentary Section - Compact */
+        .commentary-box {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .light-mode .commentary-box {
+            background: rgba(0, 0, 0, 0.03);
+        }
+        
+        .metal-commentary {
+            border-left-color: #FFD166;
+        }
+        
+        .light-mode .metal-commentary {
+            border-left-color: var(--light-heading);
+        }
+        
+        .positive-commentary {
+            border-left-color: #4ade80;
+        }
+        
+        .caution-commentary {
+            border-left-color: #fbbf24;
+        }
+        
+        .negative-commentary {
+            border-left-color: #f87171;
+        }
+        
+        .speculative-commentary {
+            border-left-color: #8b5cf6;
+        }
+        
+        .speculative-detail {
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        
+        /* Compact Layouts */
+        .compact-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 12px;
+        }
+        
+        .compact-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .compact-box {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        /* Outlook Section */
+        .outlook-card {
+            grid-column: span 2;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+        
+        .light-mode .footer {
+            border-top-color: rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .outlook-card {
+                grid-column: span 1;
+            }
+            
+            .compact-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .title-section h1 {
+                font-size: 1.8rem;
+            }
+            
+            .compact-grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+        }
+        
+        /* Spacing Utilities */
+        .mt-1 { margin-top: 8px; }
+        .mb-1 { margin-bottom: 8px; }
+        .mt-2 { margin-top: 12px; }
+        .mb-2 { margin-bottom: 12px; }
+        
+        /* Small Text */
+        .small-text {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        
+        /* Tight Lists */
+        .tight-list {
+            padding-left: 18px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .tight-list li {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <div class="container">
+        <!-- Header - Compact -->
+        <div class="header">
+            <div class="title-section">
+                <h1><i class="fas fa-chart-line"></i> Sectoral Indices Dashboard</h1>
+                <p>January 2026 Outlook | Forward-Looking Investment Analysis</p>
+            </div>
+            <div class="theme-toggle" id="themeToggle">
+                <div class="toggle-icon"><i class="fas fa-sun"></i></div>
+                <div class="toggle-text">Light Mode</div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Grid - Dense Layout -->
+        <div class="dashboard-grid">
+            
+            <!-- Top Pick & Momentum -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Top Investment Pick</h2>
+                    <div class="card-icon"><i class="fas fa-star"></i></div>
+                </div>
+                <div class="rank-badge rank-1">Primary Focus</div>
+                <h3>METALS SECTOR</h3>
+                <div class="performance-number">+10.7%</div>
+                <p class="performance-text">1-Month Performance | Near 52W High</p>
+                <div class="commentary-box metal-commentary mt-1">
+                    <strong>Outlook:</strong> Infrastructure capex cycle, global manufacturing recovery, and supply constraints drive outperformance. Export-oriented players most attractive.
+                </div>
+            </div>
+            
+            <!-- Sector Momentum -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Sector Momentum</h2>
+                    <div class="card-icon"><i class="fas fa-trend-up"></i></div>
+                </div>
+                <table class="sector-table">
+                    <tr><th>Sector</th><th>1M Trend</th><th>52W Position</th></tr>
+                    <tr><td><strong>METAL</strong></td><td class="positive-change">▲ +10.7%</td><td>99% of High</td></tr>
+                    <tr><td>AUTO</td><td class="positive-change">▲ +3.2%</td><td>99.8% of High</td></tr>
+                    <tr><td>OIL & GAS</td><td class="positive-change">▲ +3.1%</td><td>91% of High</td></tr>
+                    <tr><td>PSU BANK</td><td class="positive-change">▲ +2.2%</td><td>99.5% of High</td></tr>
+                    <tr><td>FMCG</td><td class="negative-change">▼ -4.2%</td><td>89% of High</td></tr>
+                </table>
+                <div class="commentary-box positive-commentary mt-1">
+                    <strong>Insight:</strong> 4 sectors near 52W highs indicate strong momentum. Metals leading.
+                </div>
+            </div>
+            
+            <!-- Risk-Reward Matrix -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Risk-Reward Matrix</h2>
+                    <div class="card-icon"><i class="fas fa-chess-board"></i></div>
+                </div>
+                <table class="sector-table">
+                    <tr><th>Sector</th><th>Reward</th><th>Risk</th><th>Horizon</th></tr>
+                    <tr><td><strong>METALS</strong></td><td>High</td><td>Medium</td><td>3-6M</td></tr>
+                    <tr><td>PSU BANKS</td><td>Med-High</td><td>Medium</td><td>6-12M</td></tr>
+                    <tr><td>AUTO</td><td>Medium</td><td>Low-Med</td><td>6-12M</td></tr>
+                    <tr><td>OIL & GAS</td><td>Medium</td><td>High</td><td>3-6M</td></tr>
+                    <tr><td>FMCG</td><td>Low</td><td>Low</td><td>12+M</td></tr>
+                    <tr><td>REALTY</td><td>High</td><td>Very High</td><td>12+M</td></tr>
+                </table>
+            </div>
+            
+            <!-- Best vs Worst -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Extremes Analysis</h2>
+                    <div class="card-icon"><i class="fas fa-balance-scale"></i></div>
+                </div>
+                <div class="compact-grid-2">
+                    <div class="compact-box" style="background: rgba(76, 175, 80, 0.1);">
+                        <h4>MOST PROMISING</h4>
+                        <div class="performance-number">METALS</div>
+                        <p class="small-text">Strong fundamentals + momentum</p>
+                    </div>
+                    <div class="compact-box" style="background: rgba(244, 67, 54, 0.1);">
+                        <h4>MOST DISAPPOINTING</h4>
+                        <div class="performance-number negative-change">FMCG</div>
+                        <p class="small-text">Demand concerns persist</p>
+                    </div>
+                </div>
+                <div class="commentary-box caution-commentary mt-1">
+                    <strong>Strategy:</strong> Rotate from defensive (FMCG) to cyclical (Metals, PSU Banks).
+                </div>
+            </div>
+            
+            <!-- Investment Strategy -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Allocation Strategy</h2>
+                    <div class="card-icon"><i class="fas fa-chess-king"></i></div>
+                </div>
+                <div class="compact-grid-3">
+                    <div class="compact-box" style="background: rgba(56, 161, 105, 0.1);">
+                        <h4>🟢 OVERWEIGHT</h4>
+                        <ul class="tight-list">
+                            <li><strong>METALS</strong></li>
+                            <li>PSU BANKS</li>
+                            <li>AUTO</li>
+                        </ul>
+                    </div>
+                    <div class="compact-box" style="background: rgba(251, 191, 36, 0.1);">
+                        <h4>🟡 NEUTRAL</h4>
+                        <ul class="tight-list">
+                            <li>FIN SERVICES</li>
+                            <li>IT</li>
+                            <li>PHARMA</li>
+                        </ul>
+                    </div>
+                    <div class="compact-box" style="background: rgba(248, 113, 113, 0.1);">
+                        <h4>🔴 UNDERWEIGHT</h4>
+                        <ul class="tight-list">
+                            <li><strong>FMCG</strong></li>
+                            <li>REALTY</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sector Commentary -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Sector Commentary</h2>
+                    <div class="card-icon"><i class="fas fa-comments"></i></div>
+                </div>
+                
+                <div class="mb-1">
+                    <h4><span class="rank-badge rank-1">METALS</span></h4>
+                    <div class="commentary-box positive-commentary">
+                        <strong>Bullish:</strong> Infrastructure spending + global recovery + supply constraints.
+                    </div>
+                </div>
+                
+                <div class="mb-1">
+                    <h4><span class="rank-badge rank-2">PSU BANKS</span></h4>
+                    <div class="commentary-box positive-commentary">
+                        <strong>Positive:</strong> Credit growth + government spending + clean balance sheets.
+                    </div>
+                </div>
+                
+                <div class="mb-1">
+                    <h4><span class="warning-badge">FMCG</span></h4>
+                    <div class="commentary-box negative-commentary">
+                        <strong>Avoid:</strong> Demand slowdown + rural recovery lag + premium valuations.
+                    </div>
+                </div>
+                
+                <div>
+                    <h4>REALTY - Why Speculative?</h4>
+                    <div class="commentary-box speculative-commentary">
+                        <strong>High Risk:</strong> Despite +1.52% today, down 14% from 1-year levels.
+                        <div class="speculative-detail mt-1">
+                            <strong>Risks:</strong> Interest rate sensitivity, inventory overhang, execution delays, stretched valuations.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Metals Deep Dive -->
+            <div class="card outlook-card">
+                <div class="card-header">
+                    <h2 class="card-title">Metals: Conviction Trade Analysis</h2>
+                    <div class="card-icon"><i class="fas fa-industry"></i></div>
+                </div>
+                
+                <div class="compact-grid-2">
+                    <div>
+                        <h4 class="mb-1">✅ Drivers for Outperformance</h4>
+                        <ul class="tight-list">
+                            <li><strong>Infrastructure Capex:</strong> Government's $1.5T pipeline</li>
+                            <li><strong>Global Recovery:</strong> Manufacturing PMI expansion worldwide</li>
+                            <li><strong>Supply Constraints:</strong> Production limits + low inventories</li>
+                            <li><strong>Export Advantage:</strong> Competitive edge in Europe/Middle East</li>
+                            <li><strong>Margin Expansion:</strong> Input costs stabilizing</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="mb-1">🎯 Investment Approach</h4>
+                        <ul class="tight-list">
+                            <li><strong>Focus:</strong> Export-oriented steel/copper producers</li>
+                            <li><strong>Timeframe:</strong> 3-6 months for maximum gains</li>
+                            <li><strong>Entry:</strong> Any pullback to support levels</li>
+                            <li><strong>Exit:</strong> Watch for global growth slowdown signs</li>
+                            <li><strong>Risk Management:</strong> 15-20% stop-loss advisable</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="commentary-box metal-commentary mt-1">
+                    <strong>Bottom Line:</strong> Metals offer the best risk-reward among all sectors for January 2026. Perfect alignment of domestic infrastructure push and global commodity cycle.
+                </div>
+            </div>
+            
+            <!-- Decision Checklist -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Investor Checklist</h2>
+                    <div class="card-icon"><i class="fas fa-clipboard-check"></i></div>
+                </div>
+                
+                <div class="compact-grid-3">
+                    <div>
+                        <h4 class="mb-1">✅ DO CONSIDER</h4>
+                        <ul class="tight-list">
+                            <li>Sector rotation to cyclicals</li>
+                            <li>Metals for growth</li>
+                            <li>PSU Banks for value</li>
+                            <li>Export-oriented stocks</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="mb-1">⛔ AVOID/CAUTION</h4>
+                        <ul class="tight-list">
+                            <li>FMCG until recovery</li>
+                            <li>Realty without DD</li>
+                            <li>Overconcentration</li>
+                            <li>Chasing momentum</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="mb-1">📊 MONITOR</h4>
+                        <ul class="tight-list">
+                            <li>RBI policy decisions</li>
+                            <li>Commodity prices</li>
+                            <li>Infrastructure data</li>
+                            <li>Export orders</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Performance Chart -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Sector Performance (1 Month)</h2>
+                <div class="card-icon"><i class="fas fa-chart-bar"></i></div>
+            </div>
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+            <div class="commentary-box mt-1" style="border-left-color: #6366f1;">
+                <strong>Visual Insight:</strong> Clear divergence between cyclical outperformers (Metals) and defensive underperformers (FMCG). Rotation trend expected to continue.
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Data Source: NSE Sectoral Indices | Analysis Date: January 3, 2026 | Forward-Looking Outlook</p>
+            <p class="small-text"><strong>Disclaimer:</strong> Informational only. Past performance ≠ future results. Consult financial advisor.</p>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const toggleIcon = themeToggle.querySelector('.toggle-icon i');
+        const toggleText = themeToggle.querySelector('.toggle-text');
+        
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                toggleIcon.className = 'fas fa-moon';
+                toggleText.textContent = 'Dark Mode';
+            } else {
+                toggleIcon.className = 'fas fa-sun';
+                toggleText.textContent = 'Light Mode';
+            }
+            
+            updateChartColors();
+        });
+        
+        // Chart Initialization
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        let performanceChart;
+        
+        function initializeChart() {
+            const isLightMode = body.classList.contains('light-mode');
+            const gridColor = isLightMode ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+            const textColor = isLightMode ? '#2d3748' : '#f0f0f0';
+            
+            performanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['METAL', 'AUTO', 'OIL & GAS', 'PSU BANK', 'FIN SERVICES', 'IT', 'PHARMA', 'FMCG'],
+                    datasets: [{
+                        label: '1-Month Performance (%)',
+                        data: [10.7, 3.2, 3.1, 2.2, 1.5, 2.1, 0.8, -4.2],
+                        backgroundColor: function(context) {
+                            const value = context.dataset.data[context.dataIndex];
+                            if (value >= 5) return 'rgba(255, 209, 102, 0.8)';
+                            if (value >= 1) return 'rgba(72, 187, 120, 0.7)';
+                            if (value >= 0) return 'rgba(147, 197, 253, 0.7)';
+                            return 'rgba(248, 113, 113, 0.7)';
+                        },
+                        borderColor: function(context) {
+                            const value = context.dataset.data[context.dataIndex];
+                            if (value >= 5) return '#FFD166';
+                            if (value >= 1) return '#48bb78';
+                            if (value >= 0) return '#93c5fd';
+                            return '#f87171';
+                        },
+                        borderWidth: 2,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor, font: { size: 12 } } },
+                        tooltip: {
+                            callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            ticks: { 
+                                color: textColor, 
+                                callback: v => v + '%',
+                                font: { size: 11 }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Percentage Change',
+                                color: textColor,
+                                font: { size: 12 }
+                            }
+                        },
+                        x: {
+                            grid: { color: gridColor },
+                            ticks: { 
+                                color: textColor,
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateChartColors() {
+            const isLightMode = body.classList.contains('light-mode');
+            const gridColor = isLightMode ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+            const textColor = isLightMode ? '#2d3748' : '#f0f0f0';
+            
+            if (performanceChart) {
+                performanceChart.options.scales.x.grid.color = gridColor;
+                performanceChart.options.scales.x.ticks.color = textColor;
+                performanceChart.options.scales.y.grid.color = gridColor;
+                performanceChart.options.scales.y.ticks.color = textColor;
+                performanceChart.options.scales.y.title.color = textColor;
+                performanceChart.options.plugins.legend.labels.color = textColor;
+                performanceChart.update();
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', initializeChart);
+        
+        // Card hover effects
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-3px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
